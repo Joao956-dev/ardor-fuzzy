@@ -11,7 +11,7 @@ Operadores: AND = minimo, implicacao = minimo (corte), agregacao = maximo,
 defuzzificacao = centroide.
 Autores: Joao Vitor Barros e Luiz Antonio Machado - UNIFESSPA, 2026.
 """
-import numpy as np
+import numpy as np 
 
 
 # ---------------------------------------------------------------- funcoes de pertinencia

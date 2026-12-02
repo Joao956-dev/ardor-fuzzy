@@ -177,11 +177,48 @@ footer b{color:var(--ink)}
   .readings span{font-size:1rem}
 }
 @media (prefers-reduced-motion:no-preference){.strip i,.rule .bar i{transition:background .25s,width .25s}}
+
+/* operacao ao vivo EC-2023 */
+.ec-banner{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--river);padding:12px 16px;margin-bottom:20px}
+.ec-banner[data-offline="true"]{border-left-color:var(--muted)}
+.ec-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ec-pill{display:inline-flex;align-items:center;gap:6px;font:500 .74rem var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.ec-pill b{font-weight:600}
+.ec-pill.live{border-color:var(--river);color:var(--river)}
+.ec-pill.warn{border-color:var(--n2);color:var(--n2)}
+.ec-pill.danger{border-color:var(--n3);color:var(--n3)}
+.ec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.ec-card{background:var(--surface);border:1px solid var(--line);padding:18px;display:grid;gap:12px;align-content:start;min-width:0}
+.ec-card.full{grid-column:1 / -1}
+.ec-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ec-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ec-kpi{border:1px solid var(--line);background:var(--bg);padding:10px 12px}
+.ec-kpi small{display:block;font:500 .68rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.ec-kpi b{font:700 1.2rem var(--mono)}
+.ec-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 12px;border-radius:6px;font:500 .8rem var(--mono);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.ec-btn:hover{border-color:var(--ink)}
+.ec-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ec-btn.danger{border-color:var(--n3);color:var(--n3)}
+.ec-btn:disabled{opacity:.5;cursor:not-allowed}
+.ec-input,.ec-select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;border-radius:6px;font:500 .82rem var(--mono);min-width:0}
+.ec-traffic{display:flex;align-items:center;gap:18px;padding:12px;border:1px solid var(--line);background:var(--bg)}
+.ec-lamps{display:flex;gap:10px;padding:8px 12px;background:#11161b;border-radius:999px;border:1px solid var(--line)}
+.ec-lamp{width:20px;height:20px;border-radius:50%;opacity:.22;transition:opacity .2s,box-shadow .2s}
+.ec-lamp.g{background:#2ecc71}.ec-lamp.y{background:#f1c40f}.ec-lamp.r{background:#e74c3c}
+.ec-lamp.on{opacity:1;box-shadow:0 0 12px currentColor}
+.ec-lamp.g.on{color:#2ecc71}.ec-lamp.y.on{color:#f1c40f}.ec-lamp.r.on{color:#e74c3c}
+.ec-log{max-height:175px;overflow:auto;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font:400 .75rem/1.45 var(--mono);display:grid;gap:6px}
+.ec-log-item{border-bottom:1px dashed var(--line);padding-bottom:4px}
+.ec-log-item:last-child{border-bottom:0;padding-bottom:0}
+.ec-msg{font:500 .8rem var(--mono);min-height:1.2em;color:var(--muted)}
+.ec-msg.ok{color:var(--n0)}.ec-msg.err{color:var(--n3)}
+#cLive{width:100%;height:190px;display:block}
+@media (max-width:860px){.ec-grid{grid-template-columns:1fr}.ec-kpis{grid-template-columns:1fr 1fr}}
 </style>
 
 <header class="top"><div class="wrap">
   <div class="brand"><b>ARDOR</b><span>calor + fumaça · Marabá, PA</span></div>
-  <nav><a href="#agora">Agora</a><a href="#simulador">Simulador</a><a href="#ano2024">2024</a><a href="#como">Como funciona</a></nav>
+  <nav><a href="#agora">Agora</a><a href="#operacao">Operação EC-2023</a><a href="#simulador">Simulador</a><a href="#ano2024">2024</a><a href="#como">Como funciona</a></nav>
 </div></header>
 
 <main>
@@ -233,6 +270,145 @@ footer b{color:var(--ink)}
   <div class="legend" id="legenda"></div>
   <p class="src" id="fonte"></p>
 </div></div>
+
+<section id="operacao"><div class="wrap">
+  <div class="sec-head">
+    <p class="eyebrow">Operação ao Vivo · Hackathon EC-2023</p>
+    <h2>Telemetria, ML, Automação e Segurança</h2>
+    <p style="color:var(--muted)">Integração em tempo real das 5 disciplinas: Lógica Fuzzy (IA), Predição e Anomalias (AM), Semáforo com Histerese/Debounce (Automação Industrial), Protocolo + Checksum + PIN + Auditoria (Segurança de Sistemas) e Nó Serial USB/Virtual (Microeletrônica).</p>
+  </div>
+
+  <div class="ec-banner" id="ecBanner" data-offline="true">
+    <div>
+      <strong id="ecConnTitle">Modo estático (sem ponte local)</strong>
+      <div class="mono" style="font-size:.76rem;color:var(--muted)" id="ecConnSub">Execute <code>bridge.py</code> na porta 8000 para habilitar sensor Serial/Virtual, ML ao vivo, atuadores e exportação.</div>
+    </div>
+    <div class="ec-badges">
+      <span class="ec-pill" id="ecBadgeTU">T/UR: <b>API / Snapshot</b></span>
+      <span class="ec-pill" id="ecBadgePM">PM2.5: <b>–</b></span>
+      <span class="ec-pill" id="ecBadgeMode">Controle: <b>–</b></span>
+    </div>
+  </div>
+
+  <div class="ec-grid" id="ecGrid">
+    <div class="ec-card">
+      <p class="eyebrow">1 · Microeletrônica & Origem dos Dados</p>
+      <h3>Aquisição Serial USB / Hardware Virtual</h3>
+      <div class="ec-kpis">
+        <div class="ec-kpi"><small>Temperatura</small><b id="ecT">–</b></div>
+        <div class="ec-kpi"><small>Umidade</small><b id="ecU">–</b></div>
+        <div class="ec-kpi"><small>PM2.5 (24h)</small><b id="ecPM">–</b></div>
+      </div>
+      <div class="ec-row">
+        <label for="ecSrcMode" class="mono" style="font-size:.78rem">Origem T/UR:</label>
+        <select id="ecSrcMode" class="ec-select">
+          <option value="virtual">Hardware Virtual (Simulado)</option>
+          <option value="serial">Sensor Físico (Serial USB)</option>
+          <option value="api">API / Snapshot Open-Meteo</option>
+        </select>
+        <select id="ecPortSel" class="ec-select" aria-label="Porta serial COM"><option value="">Sem porta COM</option></select>
+        <button class="ec-btn" type="button" id="ecBtnPorts">Atualizar portas</button>
+        <button class="ec-btn primary" type="button" id="ecBtnApplySrc">Aplicar origem</button>
+      </div>
+      <div class="ec-row" id="ecVirtualCtrls">
+        <span class="mono" style="font-size:.76rem;color:var(--muted)">Simular variação térmica (virtual):</span>
+        <button class="ec-btn" type="button" id="ecBiasM2">-2 °C</button>
+        <button class="ec-btn" type="button" id="ecBiasP2">+2 °C</button>
+        <button class="ec-btn" type="button" id="ecBiasReset">Zerar offset</button>
+        <span class="mono" style="font-size:.76rem" id="ecBiasVal">offset 0.0 °C</span>
+      </div>
+      <div class="mono" style="font-size:.74rem;color:var(--muted)" id="ecLastPkt">Último pacote validado: –</div>
+      <div class="ec-msg" id="ecSrcMsg" aria-live="polite"></div>
+    </div>
+
+    <div class="ec-card">
+      <p class="eyebrow">2 · Aprendizagem de Máquina (NumPy · 8.784h de 2024)</p>
+      <h3>Tendência +1h / +3h e Detecção de Anomalias</h3>
+      <div class="ec-kpis">
+        <div class="ec-kpi"><small>Temp +1h / +3h</small><b id="ecMlTemp">–</b></div>
+        <div class="ec-kpi"><small>Carga +1h / +3h</small><b id="ecMlCarga">–</b></div>
+        <div class="ec-kpi"><small>Anomalia (z-score)</small><b id="ecMlAnom">–</b></div>
+      </div>
+      <div class="mono" style="font-size:.78rem" id="ecMlReason">Aguardando ponte local...</div>
+      <div class="mono" style="font-size:.74rem;color:var(--muted)" id="ecMlMetrics">Validação temporal 2024: –</div>
+    </div>
+
+    <div class="ec-card">
+      <p class="eyebrow">3 · Automação Industrial</p>
+      <h3>Semáforo Físico, Histerese, Debounce & Override</h3>
+      <div class="ec-traffic">
+        <div class="ec-lamps" aria-label="Semáforo de risco">
+          <span class="ec-lamp g" id="ecLampG" title="LED Verde (Nível 0)"></span>
+          <span class="ec-lamp y" id="ecLampY" title="LED Amarelo (Níveis 1-2)"></span>
+          <span class="ec-lamp r" id="ecLampR" title="LED Vermelho (Níveis 3-4)"></span>
+        </div>
+        <div style="display:grid;gap:2px">
+          <strong id="ecAutoLabel">Nível –</strong>
+          <span class="mono" style="font-size:.76rem;color:var(--muted)" id="ecAutoAct">Buzzer: – · Relé: –</span>
+          <span class="mono" style="font-size:.74rem;color:var(--muted)" id="ecAutoHyst">Histerese: – · Debounce: –</span>
+        </div>
+      </div>
+      <div class="ec-row">
+        <input id="ecPin" class="ec-input" type="password" inputmode="numeric" placeholder="PIN (ex: 2023)" style="width:130px" aria-label="PIN de autorização">
+        <select id="ecManLvl" class="ec-select" aria-label="Nível manual">
+          <option value="0">Nível 0 (Verde / Liberado)</option>
+          <option value="1">Nível 1 (Amarelo / Atenção)</option>
+          <option value="2">Nível 2 (Amarelo / Reduzir)</option>
+          <option value="3">Nível 3 (Vermelho + Bipe)</option>
+          <option value="4">Nível 4 (Vermelho + Contínuo)</option>
+        </select>
+        <button class="ec-btn primary" type="button" id="ecBtnManual">Override Manual</button>
+        <button class="ec-btn" type="button" id="ecBtnAuto">Voltar AUTO</button>
+      </div>
+      <div class="ec-row">
+        <label class="mono" style="font-size:.74rem">Histerese <input id="ecHystIn" class="ec-input" type="number" step="0.5" min="0" max="15" value="3" style="width:68px"></label>
+        <label class="mono" style="font-size:.74rem">Debounce <input id="ecDebIn" class="ec-input" type="number" step="1" min="1" max="10" value="2" style="width:62px"></label>
+        <button class="ec-btn" type="button" id="ecBtnParams">Salvar parâmetros (PIN)</button>
+      </div>
+      <div class="ec-msg" id="ecAutoMsg" aria-live="polite"></div>
+    </div>
+
+    <div class="ec-card">
+      <p class="eyebrow">4 · Segurança de Sistemas</p>
+      <h3>Integridade, Spoofing Guard & Auditoria</h3>
+      <div class="ec-kpis">
+        <div class="ec-kpi"><small>Pacotes Válidos</small><b id="ecSecOk">0</b></div>
+        <div class="ec-kpi"><small>Rejeitados</small><b id="ecSecRej">0</b></div>
+        <div class="ec-kpi"><small>Falhas de PIN</small><b id="ecSecAuth">0</b></div>
+      </div>
+      <div class="ec-row">
+        <select id="ecAttackType" class="ec-select" aria-label="Tipo de ataque simulado">
+          <option value="bad_checksum">Checksum XOR adulterado</option>
+          <option value="impossible_temp">Temperatura impossível (99.9 °C)</option>
+          <option value="sudden_spike">Salto brusco / Spoofing</option>
+          <option value="malformed">Pacote malformado / Injeção</option>
+        </select>
+        <button class="ec-btn danger" type="button" id="ecBtnSpoof">Testar Ataque / Spoofing</button>
+      </div>
+      <div class="ec-msg" id="ecSecMsg" aria-live="polite"></div>
+      <div class="ec-log" id="ecAuditFeed" aria-label="Log de auditoria de segurança"></div>
+    </div>
+
+    <div class="ec-card full">
+      <div class="ec-row" style="justify-content:space-between">
+        <div>
+          <p class="eyebrow">5 · Evidências da Sessão ao Vivo</p>
+          <h3>Histórico em Tempo Real & Exportação</h3>
+        </div>
+        <div class="ec-row">
+          <a class="ec-btn primary" id="ecExpCsv" href="/api/export?format=csv" download>Exportar CSV</a>
+          <a class="ec-btn" id="ecExpJson" href="/api/export?format=json" download>Exportar JSON</a>
+        </div>
+      </div>
+      <canvas id="cLive"></canvas>
+      <div class="legend">
+        <span><i style="background:var(--ember)"></i>Temperatura (°C)</span>
+        <span><i style="background:var(--river)"></i>Risco ARDOR (0–100)</span>
+        <span class="mono" id="ecHistCount">0 amostras gravadas na sessão</span>
+      </div>
+    </div>
+  </div>
+</div></section>
 
 <section id="simulador"><div class="wrap">
   <div class="sec-head"><p class="eyebrow">Simulador</p><h2>Mexa nas condições e veja o sistema pensar</h2>
@@ -346,13 +522,13 @@ const nivIQ = p => p <= 15 ? 0 : p <= 50 ? 1 : p <= 75 ? 2 : p <= 125 ? 3 : 4;
 
 const PERFIS = [['Adulto saudável', 1, 'um adulto saudável'], ['Criança', 5, 'uma criança'], ['Idoso', 6, 'uma pessoa idosa'], ['Asma ou cardiopatia', 8.5, 'alguém com asma ou doença do coração']];
 const ATIVS = [['Caminhar', 2, 'caminhar'], ['Educação física', 5.5, 'fazer educação física'], ['Esforço pesado', 8, 'fazer esforço pesado']];
-let perfil = 1, ativ = 1, prev = null;
+let perfil = 1, ativ = 1, prev = null, liveData = null;
 
 function chips(el, lista, get, set) {
   el.innerHTML = '';
   lista.forEach(([n], i) => {
     const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = n;
-    b.setAttribute('aria-pressed', i === get()); b.onclick = () => { set(i); chips(el, lista, get, set); drawNow(); };
+    b.setAttribute('aria-pressed', i === get()); b.onclick = () => { set(i); chips(el, lista, get, set); drawNow(); pollLive(); };
     el.appendChild(b);
   });
 }
@@ -399,10 +575,15 @@ function drawNow() {
     ? ` A hora atual está fora do período capturado (${prev.horas[0].t.slice(8, 10)}/${prev.horas[0].t.slice(5, 7)} a ${prev.horas[prev.horas.length - 1].t.slice(8, 10)}/${prev.horas[prev.horas.length - 1].t.slice(5, 7)}): as condições abaixo são de outro dia.`
     : ' A previsão pode ter mudado desde a captura.');
   const fatia = prev.horas.slice(i0, i0 + 48), C = NC();
+  if (liveData && liveData.sensors && liveData.source && (liveData.source.mode === 'serial' || liveData.source.mode === 'virtual')) {
+    fatia[0] = { ...fatia[0], T: liveData.sensors.T, U: liveData.sensors.U, pm: liveData.sensors.pm24 };
+  }
   const res = fatia.map(h => ({ ...h, r: ARDOR.avaliar(h.T, h.U, h.pm, vu, es) }));
   const a = res[0], r = a.r, quem = PERFIS[perfil][2], verbo = ATIVS[ativ][2], acoes = ACAO(verbo);
   const dataHora = h => h.t.slice(8, 10) + '/' + h.t.slice(5, 7) + ' às ' + h.t.slice(11, 16);
-  $('vquando').textContent = 'condições de ' + dataHora(a);
+  $('vquando').textContent = (liveData && liveData.source && liveData.source.mode !== 'api')
+    ? `ao vivo (${liveData.source.sensor_label}) · ${dataHora(a)}`
+    : 'condições de ' + dataHora(a);
   // passo 2: calor
   const hi = heatIndex(a.T, a.U), tc = lvlNome(ARDOR.vars.CALOR, r.calor);
   $('rT').textContent = fmt(a.T, 1) + ' °C'; $('rU').textContent = fmt(a.U) + ' %'; $('rHI').textContent = fmt(hi, 1) + ' °C';
@@ -513,10 +694,189 @@ function chart() {
   D2024.forEach((d, i) => { const y = Y(d[4] * 20 + 10); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke();
   D2024.forEach((d, i) => { g.fillStyle = C[ARDOR.nivel(d[3])]; g.beginPath(); g.arc(X(i), Y(d[3]), 2.3, 0, 7); g.fill(); });
 }
-let rt; const redraw = () => { clearTimeout(rt); rt = setTimeout(() => { sim(); chart(); drawNow(); }, 80); };
+let rt; const redraw = () => { clearTimeout(rt); rt = setTimeout(() => { sim(); chart(); drawNow(); drawLiveChart(); }, 80); };
 window.addEventListener('resize', redraw);
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw); } catch (e) {}
 new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-facts(); sim(); chart(); carregar();
+
+// ---------------- operacao ao vivo (Hackathon EC-2023)
+let ecOnline = false;
+function setMsg(el, text, cls) {
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'ec-msg' + (cls ? ' ' + cls : '');
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+function drawLiveChart() {
+  const cv = $('cLive'); if (!cv) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const hist = (liveData && liveData.history) ? liveData.history : [];
+  const pad = { l: 34, r: 34, t: 14, b: 22 }, W = w - pad.l - pad.r, H = h - pad.t - pad.b;
+  g.font = '10px ' + css('--mono'); g.strokeStyle = css('--line'); g.fillStyle = css('--muted'); g.lineWidth = 1;
+  [0, 50, 100].forEach(v => {
+    const y = pad.t + (1 - v / 100) * H;
+    g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke();
+    g.textAlign = 'right'; g.fillText(v, pad.l - 5, y + 3);
+  });
+  if (hist.length < 2) {
+    g.textAlign = 'center';
+    g.fillText(ecOnline ? 'Coletando amostras ao vivo...' : 'Conecte bridge.py para visualizar a série ao vivo', w / 2, h / 2);
+    return;
+  }
+  const X = i => pad.l + (i / (hist.length - 1)) * W;
+  const YR = r => pad.t + (1 - Math.max(0, Math.min(100, r)) / 100) * H;
+  const YT = t => pad.t + (1 - Math.max(0, Math.min(35, t - 15)) / 35) * H; // 15..50 °C
+  g.strokeStyle = css('--river'); g.lineWidth = 2; g.beginPath();
+  hist.forEach((p, i) => i ? g.lineTo(X(i), YR(p.risco)) : g.moveTo(X(i), YR(p.risco))); g.stroke();
+  g.strokeStyle = css('--ember'); g.lineWidth = 2; g.beginPath();
+  hist.forEach((p, i) => i ? g.lineTo(X(i), YT(p.T)) : g.moveTo(X(i), YT(p.T))); g.stroke();
+  g.fillStyle = css('--ember'); g.textAlign = 'left';
+  g.fillText('50°C', w - pad.r + 4, pad.t + 8);
+  g.fillText('15°C', w - pad.r + 4, pad.t + H);
+  g.fillStyle = css('--muted'); g.textAlign = 'left'; g.fillText(hist[0].ts.slice(11, 19), pad.l, h - 5);
+  g.textAlign = 'right'; g.fillText(hist[hist.length - 1].ts.slice(11, 19), w - pad.r, h - 5);
+}
+function renderLive(d) {
+  liveData = d;
+  ecOnline = true;
+  const ban = $('ecBanner');
+  ban.setAttribute('data-offline', 'false');
+  $('ecConnTitle').textContent = 'Ponte local conectada (bridge.py · porta 8000)';
+  $('ecConnSub').textContent = `Última atualização: ${d.reading_ts.slice(11, 19)} · Protocolo Serial + ML + Automação ativos.`;
+  $('ecBadgeTU').innerHTML = `T/UR: <b>${esc(d.source.sensor_label)}</b>`;
+  $('ecBadgeTU').className = 'ec-pill live';
+  $('ecBadgePM').innerHTML = `PM2.5: <b>${esc(d.source.pm_label)}</b>`;
+  $('ecBadgePM').className = 'ec-pill ' + (d.source.pm_source === 'api_live' ? 'live' : 'warn');
+  $('ecBadgeMode').innerHTML = `Controle: <b>${esc(d.automation.mode)} (Nível ${d.automation.active_level})</b>`;
+
+  $('ecT').textContent = fmt(d.sensors.T, 1) + ' °C';
+  $('ecU').textContent = fmt(d.sensors.U, 1) + ' %';
+  $('ecPM').textContent = fmt(d.sensors.pm24, 1) + ' µg/m³';
+  $('ecLastPkt').textContent = 'Último pacote validado: ' + d.sensors.last_packet;
+  $('ecBiasVal').textContent = `offset ${(d.source.virtual_bias_t >= 0 ? '+' : '') + fmt(d.source.virtual_bias_t, 1)} °C`;
+  $('ecVirtualCtrls').style.display = d.source.mode === 'virtual' ? 'flex' : 'none';
+  if (document.activeElement !== $('ecSrcMode')) $('ecSrcMode').value = d.source.mode;
+
+  // ML
+  const ml = d.ml;
+  const arrow = v => v > 0.15 ? '↑' : v < -0.15 ? '↓' : '→';
+  $('ecMlTemp').textContent = `${fmt(ml.temp_1h, 1)} / ${fmt(ml.temp_3h, 1)} °C ${arrow(ml.temp_delta_3h)}`;
+  $('ecMlCarga').textContent = `${fmt(ml.carga_1h, 0)} / ${fmt(ml.carga_3h, 0)} ${arrow(ml.carga_delta_3h)}`;
+  const an = ml.anomaly;
+  $('ecMlAnom').textContent = `${an.status.toUpperCase()} (${an.z_score >= 0 ? '+' : ''}${fmt(an.z_score, 2)})`;
+  $('ecMlAnom').style.color = an.status === 'anomalia' ? css('--n3') : an.status === 'atencao' ? css('--n2') : css('--n0');
+  $('ecMlReason').textContent = an.reason;
+  const mt = ml.metrics;
+  $('ecMlMetrics').textContent = `Holdout 2024: Temp+1h MAE ${fmt(mt.temp_1h.mae, 2)}°C (R² ${fmt(mt.temp_1h.r2, 2)}) · Temp+3h MAE ${fmt(mt.temp_3h.mae, 2)}°C (R² ${fmt(mt.temp_3h.r2, 2)}) · Carga+1h MAE ${fmt(mt.carga_1h.mae, 2)} (R² ${fmt(mt.carga_1h.r2, 2)})`;
+
+  // Automacao
+  const act = d.automation.actuator;
+  $('ecLampG').classList.toggle('on', act.leds.green);
+  $('ecLampY').classList.toggle('on', act.leds.yellow);
+  $('ecLampR').classList.toggle('on', act.leds.red);
+  $('ecAutoLabel').textContent = `Nível ${act.level} · ${act.label} (${d.automation.mode})`;
+  $('ecAutoAct').textContent = `Buzzer: ${act.buzzer} · Relé: ${act.relay ? 'LIGADO' : 'DESLIGADO'} · ${d.automation.last_cmd}`;
+  const pend = d.automation.pending_level != null ? ` · transição p/ ${d.automation.pending_level} (${d.automation.pending_count}/${d.automation.debounce_cycles})` : '';
+  $('ecAutoHyst').textContent = `Histerese: ${fmt(d.automation.hysteresis_margin, 1)} pts · Debounce: ${d.automation.debounce_cycles} ciclos${pend}`;
+
+  // Seguranca
+  const st = d.security.stats;
+  $('ecSecOk').textContent = st.packets_valid;
+  $('ecSecRej').textContent = st.packets_rejected;
+  $('ecSecAuth').textContent = st.auth_failures;
+  $('ecAuditFeed').innerHTML = d.security.recent_events.slice(0, 12).map(ev =>
+    `<div class="ec-log-item"><b>[${esc(ev.ts.slice(11, 19))}] ${esc(ev.type)}</b> (${esc(ev.severity)}) — ${esc(ev.detail)}</div>`
+  ).join('') || '<div class="ec-log-item">Sem eventos registrados.</div>';
+
+  $('ecHistCount').textContent = `${d.history.length} amostras gravadas na sessão`;
+  drawLiveChart();
+  drawNow();
+}
+function renderOffline() {
+  ecOnline = false;
+  $('ecBanner').setAttribute('data-offline', 'true');
+  $('ecConnTitle').textContent = 'Modo estático (sem ponte local)';
+  $('ecBadgeTU').innerHTML = 'T/UR: <b>API / Snapshot</b>';
+  $('ecBadgeTU').className = 'ec-pill';
+  $('ecBadgePM').innerHTML = prev ? `PM2.5: <b>${prev.snap ? 'Snapshot offline' : 'Open-Meteo ao vivo'}</b>` : 'PM2.5: <b>–</b>';
+  drawLiveChart();
+}
+async function pollLive() {
+  if (location.protocol === 'file:') { renderOffline(); return; }
+  try {
+    const vu = PERFIS[perfil][1], es = ATIVS[ativ][1];
+    const r = await fetch(`/api/live?vuln=${vu}&esforco=${es}`, { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    renderLive(await r.json());
+  } catch (e) { renderOffline(); }
+}
+async function refreshPorts() {
+  if (location.protocol === 'file:') return;
+  try {
+    const r = await fetch('/api/ports', { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const sel = $('ecPortSel');
+    sel.innerHTML = d.ports.length
+      ? d.ports.map(p => `<option value="${esc(p.device)}">${esc(p.device)} — ${esc(p.description)}</option>`).join('')
+      : '<option value="">Nenhuma porta COM detectada</option>';
+    if (d.connected_port) sel.value = d.connected_port;
+  } catch (e) {}
+}
+async function postApi(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json();
+  return { ok: r.ok, status: r.status, data };
+}
+if ($('ecBtnPorts')) {
+  $('ecBtnPorts').onclick = refreshPorts;
+  $('ecBtnApplySrc').onclick = async () => {
+    const mode = $('ecSrcMode').value, port = $('ecPortSel').value || null;
+    const res = await postApi('/api/source', { mode, port });
+    setMsg($('ecSrcMsg'), res.ok ? `Origem atualizada: ${res.data.label}` : res.data.error, res.ok ? 'ok' : 'err');
+    pollLive();
+  };
+  const stepBias = async delta => {
+    const cur = liveData && liveData.source ? liveData.source.virtual_bias_t : 0;
+    const next = delta === null ? 0 : Math.max(-15, Math.min(15, cur + delta));
+    const res = await postApi('/api/source', { mode: 'virtual', bias_t: next });
+    setMsg($('ecSrcMsg'), res.ok ? `Offset térmico virtual ajustado para ${next >= 0 ? '+' : ''}${next.toFixed(1)} °C` : res.data.error, res.ok ? 'ok' : 'err');
+    pollLive();
+  };
+  $('ecBiasM2').onclick = () => stepBias(-2);
+  $('ecBiasP2').onclick = () => stepBias(2);
+  $('ecBiasReset').onclick = () => stepBias(null);
+  $('ecBtnManual').onclick = async () => {
+    const res = await postApi('/api/override', { pin: $('ecPin').value, mode: 'MANUAL', level: +$('ecManLvl').value });
+    setMsg($('ecAutoMsg'), res.ok ? `Override MANUAL aplicado (Nível ${res.data.active_level}).` : res.data.error, res.ok ? 'ok' : 'err');
+    pollLive();
+  };
+  $('ecBtnAuto').onclick = async () => {
+    const res = await postApi('/api/override', { pin: $('ecPin').value, mode: 'AUTO' });
+    setMsg($('ecAutoMsg'), res.ok ? 'Controle retornado ao modo AUTO.' : res.data.error, res.ok ? 'ok' : 'err');
+    pollLive();
+  };
+  $('ecBtnParams').onclick = async () => {
+    const res = await postApi('/api/override', { pin: $('ecPin').value, hysteresis_margin: +$('ecHystIn').value, debounce_cycles: +$('ecDebIn').value });
+    setMsg($('ecAutoMsg'), res.ok ? `Parâmetros salvos: histerese ${res.data.hysteresis_margin}, debounce ${res.data.debounce_cycles}.` : res.data.error, res.ok ? 'ok' : 'err');
+    pollLive();
+  };
+  $('ecBtnSpoof').onclick = async () => {
+    const res = await postApi('/api/spoof-test', { attack: $('ecAttackType').value });
+    if (res.ok) {
+      setMsg($('ecSecMsg'), `BLOQUEADO (${res.data.reason}): "${res.data.injected_packet}" — estado mantido em T=${res.data.preserved_state.T} °C.`, 'ok');
+      pollLive();
+    } else {
+      setMsg($('ecSecMsg'), res.data.error || 'Erro ao testar ataque.', 'err');
+    }
+  };
+}
+
+facts(); sim(); chart(); carregar(); refreshPorts(); pollLive();
+setInterval(pollLive, 2000);
 })();
 </script>
