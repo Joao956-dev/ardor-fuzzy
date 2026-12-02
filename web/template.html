@@ -6,16 +6,13 @@
 /* Layout: faixa de cabeçalho estreita; herói com a pergunta e o veredito ao vivo; depois seções empilhadas
    (simulador em duas colunas, 2024, como funciona). Paleta de fumaça (cinza-azulado) com brasa de urucum e o verde-azulado do Tocantins. */
 :root{
-  --bg:#eceef0; --surface:#f8f9fa; --ink:#1b2127; --muted:#5a6570; --line:#cdd3d9;
-  --ember:#b8430f; --river:#0f6e68;
-  --n0:#2e7d4f; --n1:#b8860b; --n2:#d4621a; --n3:#b3261e; --n4:#6b2c7a;
+  --bg:#edf3f4; --surface:#ffffff; --ink:#17313b; --muted:#56707a; --line:#d3dfe2;
+  --ember:#c86135; --river:#258b89;
+  --n0:#2e8b57; --n1:#c99a06; --n2:#e07020; --n3:#c62828; --n4:#6b2c7a;
   --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
   --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#14181c; --surface:#1d2329; --ink:#e6e9ec; --muted:#9aa5b0; --line:#323b44;
-  --ember:#f08a4b; --river:#4fc3b8; --n0:#5cbf83; --n1:#e0b84a; --n2:#f08a4b; --n3:#ef6b62; --n4:#c48ad6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#14181c; --surface:#1d2329; --ink:#e6e9ec; --muted:#9aa5b0; --line:#323b44;
   --ember:#f08a4b; --river:#4fc3b8; --n0:#5cbf83; --n1:#e0b84a; --n2:#f08a4b; --n3:#ef6b62; --n4:#c48ad6; color-scheme:dark}
@@ -214,19 +211,206 @@ footer b{color:var(--ink)}
 .ec-msg.ok{color:var(--n0)}.ec-msg.err{color:var(--n3)}
 #cLive{width:100%;height:190px;display:block}
 @media (max-width:860px){.ec-grid{grid-template-columns:1fr}.ec-kpis{grid-template-columns:1fr 1fr}}
+
+/* ===== cena ao vivo ===== */
+[hidden]{display:none!important}
+.cena-sec{border-top:0}
+.cena-sec>.wrap{padding-block:26px 40px}
+.cena-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px}
+.cena-head h1{font-size:clamp(2rem,4.6vw,3.4rem);text-transform:uppercase;max-width:22ch;margin-top:8px}
+.cena-head h1 em{font-style:normal;color:var(--ember)}
+.live-pill{display:inline-flex;align-items:center;gap:8px;font:600 .82rem var(--body);padding:7px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.live-pill i{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.live-pill.on i{background:#2ecc71;box-shadow:0 0 0 0 rgba(46,204,113,.6);animation:pulseDot 1.6s infinite}
+@keyframes pulseDot{70%{box-shadow:0 0 0 8px rgba(46,204,113,0)}100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}}
+.cena-lead{margin-top:10px;color:var(--muted);font-size:1.02rem;max-width:75ch}
+
+.scene{position:relative;aspect-ratio:16/9;width:100%;border-radius:20px;overflow:hidden;margin-top:18px;
+  background:linear-gradient(180deg,var(--sky1,#7fc4e4) 0%,var(--sky2,#dff1f6) 55%);transition:background 1.5s;
+  box-shadow:0 14px 34px rgba(23,49,59,.16);isolation:isolate;container-type:inline-size}
+.scene>*{position:absolute}
+.sun{top:5%;right:30%;width:var(--sunw,9%);aspect-ratio:1;transition:width 1.5s,filter 1.5s;filter:drop-shadow(0 0 var(--glow,8px) #ffb347);z-index:1;overflow:visible}
+.sun .rays{transform-origin:0 0;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bgimg{inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.bgimg.hot{filter:url(#heatwave)}
+.haze{inset:0;pointer-events:none;z-index:3;transition:opacity 1.5s;opacity:var(--haze,0);
+  background:linear-gradient(180deg,rgba(120,104,92,.85),rgba(150,134,118,.55) 60%,rgba(150,134,118,.35))}
+canvas.smoke{inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.node{left:24%;bottom:24%;height:30%;z-index:5;overflow:visible}
+.node .ring{transform-box:fill-box;transform-origin:center;opacity:0}
+.node.ping .ring{animation:ring 1s ease-out}
+@keyframes ring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
+.tlight{right:3%;bottom:7%;height:52%;z-index:5;overflow:visible}
+.lamp{fill:#2b3436;transition:fill .3s,filter .3s}
+.lamp.g.on{fill:#2ecc71;filter:drop-shadow(0 0 6px #2ecc71)}
+.lamp.y.on{fill:#f6c514;filter:drop-shadow(0 0 6px #f6c514)}
+.lamp.r.on{fill:#ef4136;filter:drop-shadow(0 0 7px #ef4136)}
+.buzz{opacity:0}
+.buzz.on{animation:buzz .9s ease-out infinite}
+@keyframes buzz{0%{opacity:.9;transform:scale(.7)}100%{opacity:0;transform:scale(1.3)}}
+.buzz{transform-box:fill-box;transform-origin:left center}
+
+.person{bottom:4%;height:var(--h);z-index:7;cursor:pointer;transform-origin:bottom center;background:none;border:0;padding:0}
+.person img{height:100%;width:auto;display:block;transform-origin:bottom center}
+.person.p1 img{animation:bob 1.1s ease-in-out infinite}
+.person.p2 img{animation:bob 2.4s ease-in-out infinite}
+.person.p3 img{animation:sway 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2.5%)}}
+@keyframes sway{50%{transform:rotate(-1.6deg)}}
+.person.sel img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 2px #fff)}
+.person:focus-visible{outline:3px solid var(--ember);outline-offset:4px;border-radius:12px}
+.bubble{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-4px);background:#fff;color:#17313b;border-radius:12px;
+  padding:.45em .8em;font:700 clamp(9px,1.35cqw,15px)/1.2 var(--body);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);
+  border-bottom:5px solid var(--c,#999);text-align:center}
+.person[data-i="0"] .bubble{left:0;transform:translate(0,-4px)}
+.bubble small{display:block;font-weight:600;color:var(--c,#555);font-size:.92em}
+.scene-tag{left:1.6%;top:3%;z-index:8;background:rgba(255,255,255,.88);color:#17313b;border-radius:10px;padding:.5em .8em;
+  font:600 clamp(9px,1.25cqw,14px)/1.35 var(--body);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.scene-tag b{font-size:1.15em}
+.toast{left:50%;bottom:4%;transform:translateX(-50%);z-index:10;background:#17313b;color:#fff;border-radius:999px;padding:.55em 1.2em;
+  font:600 clamp(10px,1.4cqw,16px) var(--body);box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.toast.bad{background:#b3261e}
+.atk{left:0;bottom:44%;width:100%;height:12%;z-index:9;pointer-events:none;display:none}
+.atk.run{display:block}
+.atk .env{position:absolute;left:-6%;top:0;font-size:clamp(18px,3.4cqw,44px);animation:fly 1.3s ease-in forwards}
+.atk .shield{position:absolute;left:21%;top:-40%;font-size:clamp(28px,6cqw,76px);opacity:0;animation:pop 1.6s .95s ease-out forwards}
+@keyframes fly{0%{left:-6%;transform:rotate(-8deg)}85%{left:19%;opacity:1}100%{left:20%;opacity:0;transform:rotate(8deg) scale(.6)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.person img,.sun .rays,.live-pill.on i{animation:none!important}}
+
+.demo-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.demo-bar .lab{font:600 .78rem var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 15px;border-radius:999px;font:600 .88rem var(--body);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.atkb{border-color:var(--n3);color:var(--n3)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.vq{font:400 .78rem var(--body);color:var(--muted);margin-top:8px}
+
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .ic{font-size:1.5rem;line-height:1}
+.card small{font:700 .72rem var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card b{font:800 2.1rem/1 var(--display)}
+.card p{font-size:.88rem;color:var(--muted)}
+.gauge{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.gauge i{display:block;height:100%;width:0;border-radius:4px;transition:width 1.2s,background 1.2s}
+
+.sub-h{margin-top:36px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-top:7px solid var(--c);border-radius:16px;padding:14px;
+  display:grid;grid-template-columns:78px 1fr;gap:14px;align-items:start;cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-width:0}
+.pcard.sel{box-shadow:0 0 0 2px var(--c)}
+.pcard img{width:78px;height:110px;object-fit:contain;object-position:bottom}
+.pcard h3{font-size:1.15rem}
+.pcard .act{font-size:.8rem;color:var(--muted)}
+.pcard .verd{font:800 1.3rem/1.05 var(--display);text-transform:uppercase;color:var(--c);margin-top:8px}
+.pcard p{font-size:.86rem;margin-top:4px}
+.pcard .rk{font-size:.78rem;color:var(--muted);margin-top:8px}
+.pcard .gauge{margin-top:4px}
+details.passo{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+details.passo>summary{cursor:pointer;padding:14px 18px;font-weight:600}
+details.passo>.guia{padding:0 18px 10px}
+
+.tl{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;position:relative}
+.tl::before{content:"";position:absolute;left:16.6%;right:16.6%;top:56px;height:4px;border-radius:2px;background:var(--line)}
+.tstep{display:grid;justify-items:center;text-align:center;gap:6px;position:relative;padding:0 6px}
+.tdot{width:112px;height:112px;border-radius:50%;display:grid;place-items:end center;background:var(--surface);border:5px solid var(--c);z-index:1;overflow:hidden}
+.tdot img{height:98px;width:auto;max-width:none;display:block}
+.tstep .when{font:700 .78rem var(--body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.tstep b{font:800 1.6rem/1 var(--display)}
+.tstep span{font-size:.86rem;color:var(--muted)}
+.tstep .verd{font-weight:700;color:var(--c)}
+
+.aval-head{border-top:1px solid var(--line);background:var(--surface)}
+.aval-head .wrap{padding-block:34px 18px}
+details.tec{border-top:1px solid var(--line)}
+details.tec>summary{list-style:none;cursor:pointer}
+details.tec>summary::-webkit-details-marker{display:none}
+details.tec>summary .wrap{display:flex;gap:14px;align-items:center;padding-block:20px}
+details.tec>summary .ico{font-size:1.5rem}
+details.tec>summary b{font:800 1.45rem/1.05 var(--display);text-transform:uppercase}
+details.tec>summary em{font-style:normal;color:var(--muted);font-size:.88rem}
+details.tec>summary .wrap::after{content:"+";margin-left:auto;font:800 1.9rem/1 var(--display);color:var(--ember)}
+details.tec[open]>summary .wrap::after{content:"–"}
+details.tec>summary:hover b{color:var(--ember)}
+details.tec>.wrap{padding-block:6px 44px}
+
+@media (max-width:860px){.cards4{grid-template-columns:1fr 1fr}.people{grid-template-columns:1fr}}
+@media (max-width:560px){.bubble small{display:none}.tdot{width:84px;height:84px}.tdot img{height:72px}.tl::before{top:42px}.card b{font-size:1.7rem}
+  details.tec>summary em{display:none}.scene{border-radius:14px}}
 </style>
 
 <header class="top"><div class="wrap">
   <div class="brand"><b>ARDOR</b><span>calor + fumaça · Marabá, PA</span></div>
-  <nav><a href="#agora">Agora</a><a href="#operacao">Operação EC-2023</a><a href="#simulador">Simulador</a><a href="#ano2024">2024</a><a href="#como">Como funciona</a></nav>
+  <nav><a href="#cena">Agora</a><a href="#previsao">Previsão</a><a href="#avaliadores">Para avaliadores</a></nav>
 </div></header>
 
 <main>
-<div id="agora"><div class="wrap guia">
+<section id="cena" class="cena-sec"><div class="wrap">
   <p class="aviso" id="snapAviso" role="status" hidden></p>
-  <p class="eyebrow">Sistema fuzzy de risco composto · <span id="vquando">agora</span></p>
-  <h1 style="margin-top:12px">Dá pra fazer atividade <em>ao ar livre</em> agora em Marabá?</h1>
-  <p class="lead">O ARDOR estima a chance de uma atividade ao ar livre fazer mal à saúde (exaustão pelo calor, falta de ar, crise de asma), considerando o calor e a fumaça ao mesmo tempo. Siga os passos de cima para baixo.</p>
+  <div class="cena-head">
+    <div><p class="eyebrow">ARDOR · calor + fumaça · Marabá, PA</p>
+      <h1>Dá pra fazer atividade <em>ao ar livre</em> agora?</h1></div>
+    <span class="live-pill" id="livePill"><i></i><span id="liveTxt">carregando…</span></span>
+  </div>
+  <p class="cena-lead">Esta quadra mostra o ar de Marabá agora. O céu esquenta com a temperatura, a fumaça engrossa com o PM2.5 e cada pessoa reage ao próprio risco. Toque em uma pessoa para ver o motivo.</p>
+
+  <div class="scene" id="scene" role="img" aria-label="Quadra de escola em Marabá com três pessoas reagindo ao calor e à fumaça medidos agora">
+    <svg class="sun" id="sun" viewBox="-60 -60 120 120" aria-hidden="true">
+      <g class="rays" stroke="#ffc94a" stroke-width="5" stroke-linecap="round">
+        <line x1="0" y1="-36" x2="0" y2="-52"/><line x1="0" y1="36" x2="0" y2="52"/><line x1="-36" y1="0" x2="-52" y2="0"/><line x1="36" y1="0" x2="52" y2="0"/>
+        <line x1="25" y1="25" x2="37" y2="37"/><line x1="-25" y1="-25" x2="-37" y2="-37"/><line x1="25" y1="-25" x2="37" y2="-37"/><line x1="-25" y1="25" x2="-37" y2="37"/>
+      </g>
+      <circle r="28" fill="#ffd25a"/><circle r="20" fill="#ffe08a"/>
+    </svg>
+    <img class="bgimg" id="bgimg" src="img/quadra.webp" alt="">
+    <div class="haze" id="haze"></div>
+    <canvas class="smoke" id="smoke"></canvas>
+    <svg class="node" id="node" viewBox="0 0 70 180" aria-hidden="true">
+      <circle class="ring" cx="35" cy="34" r="22" fill="none" stroke="#258b89" stroke-width="4"/>
+      <rect x="32" y="60" width="6" height="120" rx="2" fill="#3c4a4f"/>
+      <rect x="10" y="16" width="50" height="46" rx="8" fill="#17313b"/>
+      <rect x="18" y="24" width="20" height="18" rx="3" fill="#4fb4e8"/>
+      <circle cx="49" cy="30" r="4" fill="#2ecc71"/>
+      <text x="35" y="56" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="sans-serif">DHT11</text>
+    </svg>
+    <svg class="tlight" id="tlight" viewBox="0 0 80 230" aria-hidden="true">
+      <rect x="37" y="96" width="7" height="134" rx="2" fill="#3c4a4f"/>
+      <rect x="14" y="2" width="52" height="104" rx="12" fill="#17313b"/>
+      <circle class="lamp r" cx="40" cy="22" r="13"/><circle class="lamp y" cx="40" cy="54" r="13"/><circle class="lamp g" cx="40" cy="86" r="13"/>
+      <g class="buzz" id="buzz" fill="none" stroke="#ef4136" stroke-width="4" stroke-linecap="round"><path d="M70 40 q8 14 0 28"/><path d="M76 32 q14 22 0 44"/></g>
+    </svg>
+    <button class="person" type="button" data-i="0" style="left:4%;--h:47%"><span class="bubble"></span><img alt=""></button>
+    <button class="person" type="button" data-i="1" style="left:36%;--h:41%"><span class="bubble"></span><img alt=""></button>
+    <button class="person" type="button" data-i="2" style="left:62%;--h:46%"><span class="bubble"></span><img alt=""></button>
+    <div class="scene-tag" id="sceneTag"></div>
+    <div class="atk" id="atk"><span class="env">✉️</span><span class="shield">🛡️</span></div>
+    <div class="toast" id="toast" hidden></div>
+  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="heatwave" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.045" numOctaves="1" seed="3"><animate attributeName="seed" values="1;2;3;4;5;6;7;8" dur="1.6s" repeatCount="indefinite"/></feTurbulence>
+    <feDisplacementMap id="hwScale" in="SourceGraphic" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+  <p class="vq" id="vquando"></p>
+
+  <div class="demo-bar" id="demoBar" hidden>
+    <span class="lab">Demonstração</span>
+    <button class="btn" type="button" id="dHot">🔥 Aquecer o sensor (+2 °C)</button>
+    <button class="btn" type="button" id="dCold">❄️ Esfriar (−2 °C)</button>
+    <button class="btn" type="button" id="dReset">↺ Voltar ao normal</button>
+    <button class="btn atkb" type="button" id="dAtk">🛡️ Testar ataque ao sensor</button>
+    <span class="vq" id="dHint" style="margin:0"></span>
+  </div>
+
+  <div class="cards4" id="cards4"></div>
+
+  <h2 class="sub-h">Quem pode sair agora?</h2>
+  <p class="cena-lead">O ar é o mesmo para todos, mas o risco muda com a vulnerabilidade de cada pessoa e com o esforço da atividade.</p>
+  <div class="people" id="people"></div>
+
+  <details class="passo"><summary>Ver o cálculo passo a passo ou escolher outra pessoa e atividade</summary>
+  <div class="guia">
   <ol class="steps" aria-live="polite">
     <li class="step"><span class="num">1</span><div class="sbody">
       <h3>Quem vai sair e o que vai fazer?</h3>
@@ -260,18 +444,30 @@ footer b{color:var(--ink)}
       </div>
     </div></li>
   </ol>
-</div></div>
+  </div></details>
+</div></section>
 
-<div class="next48"><div class="wrap">
-  <h3>E nas próximas 48 horas?</h3>
+<section id="previsao"><div class="wrap">
+  <p class="eyebrow">Previsão</p>
+  <h2>E daqui a pouco?</h2>
+  <p class="cena-lead" id="tlSrc"></p>
+  <div class="tl" id="tl"></div>
+  <h3 style="margin-top:40px">Próximas 48 horas</h3>
   <p class="q" id="next48q" style="color:var(--muted)"></p>
   <div><div class="strip" id="strip"></div><div class="strip-ax" id="stripax"></div></div>
   <p id="janela" style="font-weight:500"></p>
   <div class="legend" id="legenda"></div>
   <p class="src" id="fonte"></p>
+</div></section>
+
+<div class="aval-head" id="avaliadores"><div class="wrap">
+  <p class="eyebrow">Para os avaliadores</p>
+  <h2>Por dentro do sistema</h2>
+  <p class="cena-lead">Telemetria do sensor, segurança, automação, aprendizagem de máquina, o simulador fuzzy e os resultados de 2024. Clique em um bloco para abrir.</p>
 </div></div>
 
-<section id="operacao"><div class="wrap">
+
+<details class="tec" id="operacao"><summary><div class="wrap"><span class="ico">⚙️</span><b>Operação ao vivo</b><em>telemetria, segurança, automação e ML</em></div></summary><div class="wrap">
   <div class="sec-head">
     <p class="eyebrow">Operação ao Vivo · Hackathon EC-2023</p>
     <h2>Telemetria, ML, Automação e Segurança</h2>
@@ -408,9 +604,9 @@ footer b{color:var(--ink)}
       </div>
     </div>
   </div>
-</div></section>
+</div></details>
 
-<section id="simulador"><div class="wrap">
+<details class="tec" id="simulador"><summary><div class="wrap"><span class="ico">🎛️</span><b>Simulador fuzzy</b><em>mexa nas condições e veja as regras</em></div></summary><div class="wrap">
   <div class="sec-head"><p class="eyebrow">Simulador</p><h2>Mexa nas condições e veja o sistema pensar</h2>
     <p style="color:var(--muted)">Cada controle alimenta um dos três estágios. Os gráficos mostram o grau de pertinência de cada termo e a área que a defuzzificação (centroide) usa para chegar ao número final.</p></div>
   <div class="sim">
@@ -439,9 +635,9 @@ footer b{color:var(--ink)}
       <div><h3 style="margin-bottom:10px">Regras que mais pesaram</h3><div class="rules" id="regras"></div></div>
     </div>
   </div>
-</div></section>
+</div></details>
 
-<section id="ano2024"><div class="wrap">
+<details class="tec" id="ano2024"><summary><div class="wrap"><span class="ico">📅</span><b>Resultados de 2024</b><em>o que o índice oficial deixou passar</em></div></summary><div class="wrap">
   <div class="sec-head"><p class="eyebrow">Resultados · 366 dias de 2024</p><h2>O que o índice oficial deixou passar</h2>
     <p style="color:var(--muted)">Rodamos o ARDOR em cada dia de 2024 com dados horários de Marabá (reanálise CAMS de PM2.5 e ERA5 de temperatura e umidade, via Open-Meteo).</p></div>
   <div class="facts" id="facts"></div>
@@ -449,9 +645,9 @@ footer b{color:var(--ink)}
   <div class="legend" style="margin-top:8px"><span><i style="background:var(--muted)"></i>linha: nível do IQAr (só fumaça)</span><span><i style="background:var(--n2)"></i>pontos: carga ambiental ARDOR (fumaça + calor)</span></div>
   <h3 style="margin-top:34px">Horas seguras por dia para educação física (7h–17h)</h3>
   <div class="months" id="meses"></div>
-</div></section>
+</div></details>
 
-<section id="como"><div class="wrap">
+<details class="tec" id="como"><summary><div class="wrap"><span class="ico">🧠</span><b>Como funciona</b><em>inferência de Mamdani em três estágios</em></div></summary><div class="wrap">
   <div class="sec-head"><p class="eyebrow">Como funciona</p><h2>Inferência fuzzy de Mamdani em três estágios</h2>
     <p style="color:var(--muted)">Na lógica clássica, um valor pertence ou não a um conjunto (0 ou 1). Na lógica fuzzy (Zadeh, 1965), ele pertence com um grau entre 0 e 1. Assim, 33 °C é "quente" com grau 0,29 e "muito quente" com grau 0,29 ao mesmo tempo, e o sistema não muda de resposta bruscamente quando a temperatura passa de um limite.</p></div>
   <div class="pipeline">
@@ -484,7 +680,7 @@ footer b{color:var(--ink)}
     <li>Resolução CONAMA nº 506/2024 e MMA, Orientação técnica do IQAr, jan. 2025 · OMS, Global Air Quality Guidelines, 2021.</li>
     <li>Rothfusz L. P. The heat index equation. NWS, SR 90-23, 1990 · Dados: CAMS e ERA5 (Copernicus) via Open-Meteo.</li>
   </ol>
-</div></section>
+</div></details>
 </main>
 
 <footer><div class="wrap">
@@ -616,6 +812,7 @@ function drawNow() {
   if (!seg.length) $('janela').textContent = `Nas próximas 48 h não há horário de dia (6h a 18h) bom para ${quem} ${verbo} ao ar livre.`;
   else { const s = seg[0]; $('janela').textContent = `Melhor horário: a partir de ${dataHora(s)}. São ${seg.length} horas boas entre 6h e 18h nas próximas 48 h.`; }
   $('fonte').textContent = prev.origem;
+  drawScene(a);
 }
 
 // ---------------- simulador
@@ -875,6 +1072,163 @@ if ($('ecBtnPorts')) {
     }
   };
 }
+
+// ---------------- cena ao vivo
+const PEOPLE = [
+  { n: 'Adulto saudável', img: 'adulto', a: 'caminhada', verbo: 'caminhar', V: 1, E: 2 },
+  { n: 'Criança', img: 'crianca', a: 'educação física', verbo: 'fazer educação física', V: 5, E: 6 },
+  { n: 'Idosa com asma', img: 'idosa', a: 'atividade moderada', verbo: 'fazer atividade moderada', V: 8.5, E: 5 }];
+const LVL = ['Liberado', 'Atenção', 'Reduzir', 'Evitar', 'Suspender'];
+const poseDe = n => n <= 1 ? 1 : n === 2 ? 2 : 3;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+let selP = 1, lastTs = null, lastRej = null, smokeLvl = 0, toastT = null;
+const persons = [...document.querySelectorAll('.person')];
+persons.forEach((el, i) => { el.onclick = () => { selP = i; if (prev) drawNow(); const c = $('people').children[i]; if (c) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }; });
+
+function toast(msg, bad, ms) {
+  const t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms || 3800);
+}
+function playAttack(detail) {
+  const a = $('atk'); a.classList.remove('run'); void a.offsetWidth; a.classList.add('run');
+  setTimeout(() => toast('🛡️ Pacote falso bloqueado' + (detail ? ': ' + detail : ''), true, 5200), 1000);
+  setTimeout(() => a.classList.remove('run'), 2700);
+}
+function horaMais(k) { const d = new Date(Date.now() - 3 * 3600e3 + k * 3600e3); return d.toISOString().slice(11, 13) + 'h' + d.toISOString().slice(14, 16); }
+
+function drawScene(a) {
+  const C = NC(), hi = heatIndex(a.T, a.U), t = clamp((hi - 26) / 18, 0, 1), sc = $('scene');
+  // céu e sol pelo calor
+  sc.style.setProperty('--sky1', mix('#6fbbe0', '#ee8f3e', t));
+  sc.style.setProperty('--sky2', mix('#dff1f6', '#fbd9a0', t));
+  sc.style.setProperty('--sunw', (8 + 9 * t).toFixed(1) + '%');
+  sc.style.setProperty('--glow', Math.round(6 + 26 * t) + 'px');
+  const hw = t > 0.45 ? (t - 0.45) * 14 : 0;
+  $('hwScale').setAttribute('scale', hw.toFixed(1)); $('bgimg').classList.toggle('hot', hw > 0);
+  // fumaça pelo PM2.5
+  smokeLvl = clamp(a.pm / 90, 0, 1);
+  sc.style.setProperty('--haze', (0.06 + 0.62 * smokeLvl).toFixed(2) * (a.pm > 5 ? 1 : 0));
+  // pessoas
+  const rs = PEOPLE.map(p => ARDOR.avaliar(a.T, a.U, a.pm, p.V, p.E));
+  persons.forEach((el, i) => {
+    const r = rs[i], pose = poseDe(r.nivel), img = el.querySelector('img'), src = `img/${PEOPLE[i].img}_${pose}.webp`;
+    if (!img.src.endsWith(src)) img.src = src;
+    img.alt = `${PEOPLE[i].n}: ${LVL[r.nivel]}`;
+    el.className = `person p${pose}` + (i === selP ? ' sel' : '');
+    el.style.setProperty('--c', C[r.nivel]);
+    el.querySelector('.bubble').innerHTML = `${PEOPLE[i].n}<small>${LVL[r.nivel]} · risco ${fmt(r.risco)}</small>`;
+  });
+  // semáforo: espelha o atuador físico quando há ponte; senão o nível da criança
+  const live = liveData && liveData.automation && liveData.automation.actuator;
+  let lv = live ? liveData.automation.actuator.level : rs[1].nivel;
+  const leds = live ? liveData.automation.actuator.leds : { green: lv <= 1, yellow: lv === 2, red: lv >= 3 };
+  $('tlight').querySelector('.g').classList.toggle('on', !!leds.green);
+  $('tlight').querySelector('.y').classList.toggle('on', !!leds.yellow);
+  $('tlight').querySelector('.r').classList.toggle('on', !!leds.red);
+  $('buzz').classList.toggle('on', live ? liveData.automation.actuator.buzzer !== 'OFF' : lv >= 3);
+  // sensor: pisca a cada pacote novo; ataque quando o contador de rejeitados sobe
+  if (liveData && liveData.reading_ts !== lastTs) {
+    lastTs = liveData.reading_ts; const n = $('node'); n.classList.remove('ping'); void n.getBoundingClientRect(); n.classList.add('ping');
+  }
+  if (liveData && liveData.security) {
+    const rej = liveData.security.stats.packets_rejected;
+    if (lastRej !== null && rej > lastRej) {
+      const ev = (liveData.security.recent_events || []).find(e => e.severity !== 'INFO');
+      playAttack(ev ? ev.detail : '');
+    }
+    lastRej = rej;
+  }
+  const ser = liveData && liveData.source && liveData.source.mode === 'serial';
+  $('sceneTag').innerHTML = `<b>${fmt(a.T, 1)} °C</b> · ${fmt(a.U)} % · fumaça ${fmt(a.pm, 1)} µg/m³<br>${liveData ? (ser ? 'Sensor DHT11 ao vivo' : 'Sensor virtual (simulado)') : 'Previsão Open-Meteo'}`;
+  // selo ao vivo
+  const pill = $('livePill');
+  pill.classList.toggle('on', !!liveData);
+  $('liveTxt').textContent = liveData ? (ser ? 'Ao vivo · sensor DHT11' : 'Ao vivo · sensor virtual') : (prev && prev.snap ? `Dados de ${SNAP.quando}` : 'Previsão do tempo, sem sensor');
+  // cartões
+  const iq = nivIQ(a.pm), nC = ARDOR.nivel(rs[1].carga), cn = ['baixa', 'moderada', 'alta', 'muito alta', 'crítica'];
+  const g = (v, c) => `<div class="gauge"><i style="width:${clamp(v, 2, 100)}%;background:${c}"></i></div>`;
+  const nT = hi < 27 ? 0 : hi < 32 ? 1 : hi < 41 ? 2 : hi < 54 ? 3 : 4;
+  $('cards4').innerHTML =
+    `<div class="card"><div class="top"><small>Temperatura</small><span class="ic">🌡️</span></div><b>${fmt(a.T, 1)} °C</b>${g((a.T - 15) / 30 * 100, C[nT])}<p>O corpo sente <b style="font:inherit;color:var(--ink)">${fmt(hi, 1)} °C</b> com a umidade.</p></div>` +
+    `<div class="card"><div class="top"><small>Umidade do ar</small><span class="ic">💧</span></div><b>${fmt(a.U)} %</b>${g(a.U, 'var(--river)')}<p>${a.U >= 60 ? 'Ar úmido: o suor evapora pouco e o corpo esfria menos.' : a.U <= 30 ? 'Ar seco: irrita olhos e vias respiratórias.' : 'Umidade intermediária.'}</p></div>` +
+    `<div class="card"><div class="top"><small>Fumaça (PM2.5)</small><span class="ic">💨</span></div><b>${fmt(a.pm, 1)}</b>${g(a.pm / 1.25, C[iq])}<p>µg/m³ · ar <span class="tag" style="background:${C[iq]}">${IQN[iq]}</span>${a.pm > 15 ? ` · ${fmt(a.pm / 15, 1)}× o limite da OMS` : ' · dentro do limite da OMS'}</p></div>` +
+    `<div class="card"><div class="top"><small>Calor + fumaça juntos</small><span class="ic">🔥</span></div><b>${fmt(rs[1].carga)}<span style="font-size:.5em;color:var(--muted)"> /100</span></b>${g(rs[1].carga, C[nC])}<p>Carga ambiental <b style="font:inherit;color:${C[nC]};font-weight:700">${cn[nC]}</b>, calculada pela lógica fuzzy.</p></div>`;
+  // pessoas (cartões)
+  $('people').innerHTML = PEOPLE.map((p, i) => {
+    const r = rs[i], ac = ACAO(p.verbo)[r.nivel];
+    return `<button type="button" class="pcard${i === selP ? ' sel' : ''}" data-i="${i}" style="--c:${C[r.nivel]}"><img src="img/${p.img}_${poseDe(r.nivel)}.webp" alt="">
+      <div><h3>${p.n}</h3><div class="act">${p.a} · vulnerabilidade ${fmt(p.V, 1)}/10 · esforço ${p.E}/10</div>
+      <div class="verd">${ac[0]}</div><p>${ac[1]}</p>
+      <div class="rk">Risco ${fmt(r.risco)} de 100 · nível ${r.nivel} (${LVL[r.nivel]})</div>${g(r.risco, C[r.nivel])}</div></button>`;
+  }).join('');
+  [...$('people').children].forEach(b => b.onclick = () => { selP = +b.dataset.i; drawNow(); });
+  // linha do tempo: criança em educação física
+  const kid = PEOPLE[1], pts = [];
+  pts.push({ when: 'Agora · ' + horaMais(0), T: a.T, r: rs[1] });
+  if (liveData && liveData.ml) {
+    const ml = liveData.ml, f = c => { const y = ARDOR.FIS3.inferir({ carga: c, vuln: kid.V, esforco: kid.E }).y; return { carga: c, risco: y, nivel: ARDOR.nivel(y) }; };
+    pts.push({ when: 'Em 1 hora · ' + horaMais(1), T: ml.temp_1h, r: f(ml.carga_1h) });
+    pts.push({ when: 'Em 3 horas · ' + horaMais(3), T: ml.temp_3h, r: f(ml.carga_3h) });
+    $('tlSrc').textContent = 'Para uma criança em educação física. As próximas horas vêm do modelo de aprendizagem de máquina (regressão ridge treinada com 2024), alimentado pelas leituras do sensor.';
+  } else if (prev) {
+    const agora = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 13) + ':00';
+    let i0 = prev.horas.findIndex(h => h.t >= agora); if (i0 < 0) i0 = 0;
+    [1, 3].forEach(k => { const h = prev.horas[Math.min(prev.horas.length - 1, i0 + k)];
+      pts.push({ when: (k === 1 ? 'Em 1 hora · ' : 'Em 3 horas · ') + h.t.slice(11, 13) + 'h00', T: h.T, r: ARDOR.avaliar(h.T, h.U, h.pm, kid.V, kid.E) }); });
+    $('tlSrc').textContent = 'Para uma criança em educação física, com a previsão do tempo e da fumaça da Open-Meteo.';
+  }
+  $('tl').innerHTML = pts.map(p => `<div class="tstep" style="--c:${C[p.r.nivel]}"><div class="tdot"><img src="img/crianca_${poseDe(p.r.nivel)}.webp" alt=""></div>
+    <span class="when">${p.when}</span><b>${fmt(p.T, 1)} °C</b><span>carga ${fmt(p.r.carga)} · risco ${fmt(p.r.risco)}</span><span class="verd">${ACAO('fazer educação física')[p.r.nivel][0]}</span></div>`).join('');
+  // barra de demonstração
+  $('demoBar').hidden = !liveData;
+  if (liveData) {
+    const virt = liveData.source.mode === 'virtual';
+    ['dHot', 'dCold', 'dReset'].forEach(id => $(id).hidden = !virt);
+    $('dHint').textContent = virt ? '' : 'Segure o DHT11 com a mão para aquecer o sensor e ver a cena reagir.';
+  }
+}
+$('dHot').onclick = () => { $('ecBiasP2').click(); toast('🔥 Sensor virtual aquecido em +2 °C'); };
+$('dCold').onclick = () => { $('ecBiasM2').click(); toast('❄️ Sensor virtual esfriado em −2 °C'); };
+$('dReset').onclick = () => { $('ecBiasReset').click(); toast('↺ Sensor virtual de volta ao normal'); };
+$('dAtk').onclick = async () => {
+  $('dAtk').disabled = true;
+  try { await postApi('/api/spoof-test', { attack: 'random' }); await pollLive(); }
+  catch (e) { toast('Não foi possível falar com o bridge.py', true); }
+  setTimeout(() => $('dAtk').disabled = false, 2500);
+};
+
+// partículas de fumaça
+(() => {
+  const cv = $('smoke'), g = cv.getContext('2d'), P = [];
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w = 0, h = 0;
+  const size = () => { const d = Math.min(2, window.devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  const nova = (x) => ({ x: x != null ? x : Math.random() * w, y: h * (0.05 + Math.random() * 0.75), r: (0.06 + Math.random() * 0.12) * w, vx: 0.15 + Math.random() * 0.35, vy: -0.03 - Math.random() * 0.06, a: 0.25 + Math.random() * 0.5 });
+  function frame() {
+    if (!w || cv.clientWidth !== w) size();
+    const alvo = Math.round(smokeLvl * 46);
+    while (P.length < alvo) P.push(nova());
+    while (P.length > alvo) P.pop();
+    g.clearRect(0, 0, w, h);
+    for (const p of P) {
+      if (!reduz) { p.x += p.vx; p.y += p.vy; }
+      if (p.x - p.r > w || p.y + p.r < 0) Object.assign(p, nova(-p.r));
+      const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+      const al = p.a * (0.12 + 0.28 * smokeLvl);
+      gr.addColorStop(0, `rgba(110,98,90,${al})`); gr.addColorStop(1, 'rgba(110,98,90,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// blocos técnicos: abrir pelo menu e redesenhar os gráficos ao abrir
+document.querySelectorAll('details.tec').forEach(d => d.addEventListener('toggle', () => { if (d.open) redraw(); }));
+const abrirHash = () => { const el = location.hash && document.getElementById(location.hash.slice(1)); if (el && el.tagName === 'DETAILS') { el.open = true; } };
+window.addEventListener('hashchange', abrirHash); abrirHash();
 
 facts(); sim(); chart(); carregar(); refreshPorts(); pollLive();
 setInterval(pollLive, 2000);

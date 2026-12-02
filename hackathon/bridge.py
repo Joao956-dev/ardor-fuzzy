@@ -891,6 +891,12 @@ def make_handler(state: ArdorBridgeState):
         def log_message(self, format: str, *args) -> None:  # noqa: A002
             return
 
+        def end_headers(self) -> None:
+            # página e imagens: o navegador sempre confere a versão nova (evita a página antiga em cache)
+            if not self.path.startswith("/api/"):
+                self.send_header("Cache-Control", "no-cache")
+            super().end_headers()
+
         def _send_json(self, code: int, payload: dict) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
