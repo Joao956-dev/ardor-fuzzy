@@ -1123,7 +1123,7 @@ function drawScene(a) {
   // semáforo: espelha o atuador físico quando há ponte; senão o nível da criança
   const live = liveData && liveData.automation && liveData.automation.actuator;
   let lv = live ? liveData.automation.actuator.level : rs[1].nivel;
-  const leds = live ? liveData.automation.actuator.leds : { green: lv <= 1, yellow: lv === 2, red: lv >= 3 };
+  const leds = live ? liveData.automation.actuator.leds : { green: lv === 0, yellow: lv === 1 || lv === 2, red: lv >= 3 };
   $('tlight').querySelector('.g').classList.toggle('on', !!leds.green);
   $('tlight').querySelector('.y').classList.toggle('on', !!leds.yellow);
   $('tlight').querySelector('.r').classList.toggle('on', !!leds.red);
@@ -1142,6 +1142,8 @@ function drawScene(a) {
   }
   const ser = liveData && liveData.source && liveData.source.mode === 'serial';
   $('sceneTag').innerHTML = `<b>${fmt(a.T, 1)} °C</b> · ${fmt(a.U)} % · fumaça ${fmt(a.pm, 1)} µg/m³<br>${liveData ? (ser ? 'Sensor DHT11 ao vivo' : 'Sensor virtual (simulado)') : 'Previsão Open-Meteo'}`;
+  const an = liveData && liveData.ml && liveData.ml.anomaly;
+  if (an && an.status !== 'normal') $('sceneTag').innerHTML += `<br><span style="color:${an.status === 'anomalia' ? C[3] : C[2]}">⚠️ Fora do padrão de Marabá às ${horaMais(0).slice(0, 2)}h (esperado ~${fmt(an.t_expected, 1)} °C)${a.T < an.t_expected - 4 ? ': sensor em ambiente climatizado?' : ''}</span>`;
   // selo ao vivo
   const pill = $('livePill');
   pill.classList.toggle('on', !!liveData);
