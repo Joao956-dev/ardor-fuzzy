@@ -13,7 +13,7 @@ Em Marabá-PA, de agosto a dezembro, o calor da estação seca e a fumaça das q
 ## 2. Arquitetura
 
 ```
-Sensor DHT22/DHT11/BME280 → Arduino Uno / ESP32 (ardor_node.ino)
+Sensor DHT11 → Arduino Uno / ESP32 (ardor_node.ino)
         │  USB serial 115200: DATA:T=..,U=..,CHK=..
         ▼
 bridge.py (notebook, 127.0.0.1:8000)
@@ -22,7 +22,7 @@ bridge.py (notebook, 127.0.0.1:8000)
   3. ML: previsão +1 h/+3 h e detector de anomalias
   4. Automação: máquina de estados, histerese, debounce, override por PIN
         │                                   ▲
-        │ CMD:NIVEL=n,MODE=AUTO              │ PM2.5: Open-Meteo (CAMS) ou cópia offline
+        │ CMD:NIVEL=n,MODE=AUTO              │ PM2.5: API Open-Meteo (CAMS)
         ▼                                   │
 LEDs verde/amarelo/vermelho, buzzer, relé    Painel web: conduta, regras, previsão, auditoria
 ```
@@ -33,7 +33,7 @@ O diagrama desenhado está no slide 4.
 
 | Disciplina | Contribuição na solução | Onde está |
 |---|---|---|
-| Microeletrônica | Sensor de temperatura e umidade, placa, LEDs, buzzer e relé; firmware com protocolo serial e checksum | `firmware/ardor_node.ino`, `firmware/WIRING.md` |
+| Microeletrônica | Sensor DHT11 (temperatura e umidade), placa, LEDs, buzzer e relé; firmware com protocolo serial e checksum | `firmware/ardor_node.ino`, `firmware/WIRING.md` |
 | Automação Industrial | Máquina de estados que aciona os atuadores pelo nível de risco; histerese de 3 pontos na descida e debounce de 2 leituras; override manual | `bridge.py` |
 | Segurança de Sistemas | Validação de sintaxe, checksum comparado em tempo constante, faixa física, detecção de salto impossível (spoofing), PIN no override, log de auditoria exportável, servidor só em localhost | `bridge.py` |
 | Inteligência Artificial | Sistema fuzzy Mamdani hierárquico (3 estágios, 77 regras) que combina calor, fumaça, vulnerabilidade e esforço em risco e conduta | `codigo/ardor.py` |
@@ -68,14 +68,14 @@ Preencher durante o teste (14h–17h) e anexar o CSV/JSON exportado pelo painel.
 ## 6. Limitações e melhorias futuras
 
 **Limitações**
-- PM2.5 vem da API Open-Meteo ou da cópia offline, porque o laboratório não tem sensor de particulados.
-- DHT11/DHT22 têm precisão limitada e resposta lenta.
+- PM2.5 vem da API Open-Meteo, porque o laboratório não tem sensor de particulados (a cópia offline só entra se a rede cair).
+- O DHT11 tem precisão limitada (±2 °C, ±5 % de umidade) e lê no máximo uma vez por segundo.
 - As regras fuzzy não foram calibradas com dados de saúde locais.
 - Checksum XOR não autentica a origem; PIN fixo; HTTP local sem TLS.
 - A previsão da carga em +3 h ainda é fraca (R² 0,50).
 
 **Melhorias**
-- Sensor de PM2.5 (ex.: PMS5003) no próprio nó.
+- Sensor de PM2.5 (ex.: PMS5003) e DHT22 ou BME280 no próprio nó.
 - Comunicação por Wi-Fi com MQTT sobre TLS e HMAC com chave por dispositivo.
 - Limite de tentativas no PIN e perfis de usuário.
 - Retreinar o modelo com os dados coletados no campus.

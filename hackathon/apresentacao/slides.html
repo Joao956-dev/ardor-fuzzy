@@ -68,7 +68,7 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
   <h2>2. A solução</h2>
   <p class="lead">Um nó sensor mede o ambiente, um sistema fuzzy combina calor e fumaça, um modelo prevê a tendência e um semáforo físico avisa a decisão.</p>
   <div class="grid g4">
-    <div class="card"><h3>Mede</h3><p>Temperatura e umidade pelo sensor no Arduino/ESP32; PM2.5 pela API Open-Meteo (ou cópia offline).</p></div>
+    <div class="card"><h3>Mede</h3><p>Temperatura e umidade pelo DHT11 no Arduino/ESP32; PM2.5 pela API Open-Meteo.</p></div>
     <div class="card"><h3>Valida</h3><p>Checksum, faixa física e variação máxima rejeitam leituras corrompidas ou forjadas.</p></div>
     <div class="card"><h3>Decide</h3><p>Fuzzy Mamdani em 3 estágios (77 regras) gera o risco de 0 a 100 e a conduta; ML prevê +1 h e +3 h.</p></div>
     <div class="card"><h3>Atua</h3><p>LED verde, amarelo ou vermelho, buzzer e relé, com histerese e debounce.</p></div>
@@ -91,17 +91,17 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
     <g font-size="20" fill="#17313b">
       <!-- hardware -->
       <rect x="10" y="40" width="300" height="250" rx="8" fill="#fff" stroke="#258b89" stroke-width="3"/>
-      <text x="30" y="78" font-size="24" font-weight="700" fill="#258b89">Nó sensor (Microeletrônica)</text>
-      <text x="30" y="118">Sensor DHT22 / DHT11 / BME280</text>
+      <text x="30" y="78" font-size="21" font-weight="700" fill="#258b89">Nó sensor (Microeletrônica)</text>
+      <text x="30" y="118">Sensor DHT11 (temp. e umidade)</text>
       <text x="30" y="150">Arduino Uno ou ESP32</text>
       <text x="30" y="182">firmware ardor_node.ino</text>
       <text x="30" y="222" font-size="18" fill="#5c7078">envia a cada 2 s:</text>
-      <text x="30" y="250" font-size="17" font-family="Consolas,monospace">DATA:T=31.4,U=68.2,CHK=2C</text>
+      <text x="30" y="250" font-size="17" font-family="Consolas,monospace">DATA:T=31.0,U=68.0,CHK=..</text>
       <!-- api -->
       <rect x="10" y="380" width="300" height="160" rx="8" fill="#fff" stroke="#5c7078" stroke-width="2" stroke-dasharray="6 5"/>
       <text x="30" y="420" font-size="24" font-weight="700" fill="#5c7078">PM2.5 (fumaça)</text>
       <text x="30" y="458">API Open-Meteo (CAMS)</text>
-      <text x="30" y="490">ou cópia offline 02/12</text>
+      <text x="30" y="490">cópia offline só se cair a rede</text>
       <text x="30" y="520" font-size="17" fill="#5c7078">o lab não tem sensor de PM2.5</text>
       <!-- bridge -->
       <rect x="390" y="10" width="640" height="610" rx="10" fill="#e3eef0" stroke="#17313b" stroke-width="3"/>
@@ -151,7 +151,7 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
   <h2>4. Integração das 5 disciplinas</h2>
   <table>
     <tr><th>Disciplina</th><th>O que faz no sistema</th><th>Evidência na demonstração</th></tr>
-    <tr><td>Microeletrônica</td><td>Sensor de T/UR, placa, LEDs, buzzer e relé; firmware com protocolo serial</td><td>Placa montada pelo WIRING.md; aquecer o sensor e ver o LED mudar</td></tr>
+    <tr><td>Microeletrônica</td><td>Sensor DHT11, placa, LEDs, buzzer e relé; firmware com protocolo serial</td><td>Placa montada pelo WIRING.md; aquecer o sensor e ver o LED mudar</td></tr>
     <tr><td>Automação Industrial</td><td>Máquina de estados que comanda os atuadores, histerese e debounce</td><td>Semáforo troca sozinho; não oscila perto do limiar</td></tr>
     <tr><td>Segurança de Sistemas</td><td>Validação de integridade, anti-spoofing, PIN, auditoria</td><td>Botão "Testar ataque" é bloqueado e registrado no log</td></tr>
     <tr><td>Inteligência Artificial</td><td>Fuzzy Mamdani de 77 regras: calor + fumaça → risco → conduta</td><td>Regras ativas e defuzzificação ao vivo no painel</td></tr>
@@ -258,13 +258,13 @@ svg text{font-family:"Segoe UI",Arial,sans-serif}
   <div class="grid g2">
     <div class="card"><h3>Limitações</h3><ul>
       <li>PM2.5 vem da API/cópia offline: o laboratório não tem sensor de particulados</li>
-      <li>DHT11/DHT22 têm precisão limitada e respondem devagar</li>
+      <li>DHT11 tem precisão limitada (±2 °C, ±5 % UR) e lê no máximo 1 vez por segundo</li>
       <li>Regras fuzzy não calibradas com dados de saúde locais</li>
       <li>Checksum XOR não autentica a origem; PIN fixo; HTTP local sem TLS</li>
       <li>Previsão da carga em +3 h ainda fraca (R² 0,50)</li>
     </ul></div>
     <div class="card"><h3>Evolução</h3><ul>
-      <li>Sensor de PM2.5 (ex.: PMS5003) no nó</li>
+      <li>Sensor de PM2.5 (ex.: PMS5003) e DHT22/BME280 no nó</li>
       <li>Wi-Fi com MQTT sobre TLS e HMAC com chave por dispositivo</li>
       <li>Limite de tentativas no PIN e usuários com perfis</li>
       <li>Retreinar o ML com os dados coletados no campus</li>
