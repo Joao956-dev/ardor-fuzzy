@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARDOR Hackathon</title>
+<style>
+:root{--ink:#17313b;--muted:#5c7078;--bg:#edf3f4;--card:#fff;--ember:#c86135;--river:#258b89;--line:#c8d6d9;--dark:#172b35;
+--n0:#2e7d4f;--n1:#b8860b;--n2:#d4621a;--n3:#b3261e;--n4:#6b2c7a}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0d1a20;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink)}
+.deck{position:fixed;inset:0;overflow:hidden}
+.slide{display:none;width:1600px;height:900px;background:var(--bg);padding:64px 80px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden}
+.slide.on{display:flex;flex-direction:column;gap:22px}
+.slide.dark{background:var(--dark);color:#fff}
+h1{font-size:64px;line-height:1.05;font-weight:800}
+h2{font-size:48px;font-weight:800}
+h2::after{content:"";display:block;width:84px;height:7px;background:var(--ember);margin-top:12px}
+.dark h2{color:#fff}
+p,li,td,th{font-size:26px;line-height:1.35}
+.lead{font-size:30px;color:var(--muted)}
+.dark .lead{color:#b8c9cd}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);padding:24px 26px;border-radius:6px}
+.card b.big{display:block;font-size:56px;font-weight:800;color:var(--river);line-height:1.05}
+.card.e b.big{color:var(--ember)}
+.card h3{font-size:28px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th{background:var(--dark);color:#fff;text-align:left;padding:10px 14px;font-size:23px}
+td{padding:9px 14px;border-bottom:1px solid var(--line);font-size:22px;vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap}
+.tag{display:inline-block;padding:2px 10px;border-radius:4px;color:#fff;font-weight:700;font-size:20px}
+.foot{position:absolute;left:80px;right:80px;bottom:26px;font-size:17px;color:var(--muted);display:flex;justify-content:space-between}
+.dark .foot{color:#8fa5ab}
+ul{padding-left:30px;display:grid;gap:8px}
+.lvl{display:flex;gap:10px}.lvl div{flex:1;color:#fff;padding:14px;border-radius:6px;font-size:22px;font-weight:700}
+.lvl small{display:block;font-weight:400;font-size:18px;opacity:.9}
+.hl{color:var(--ember);font-weight:800}
+.nav{position:fixed;right:18px;bottom:12px;color:#8fa5ab;font:14px "Segoe UI";user-select:none}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+</style></head><body>
+<div class="deck" id="deck">
+
+<!-- 1 capa -->
+<section class="slide dark on">
+  <p class="lead" style="margin-top:120px">Hackathon Acadêmico FEC · Turma EC-2023 · 02/12/2026</p>
+  <h1>ARDOR: monitoramento de calor e fumaça<br>com sensor, IA e semáforo de alerta</h1>
+  <div style="width:130px;height:9px;background:var(--ember)"></div>
+  <p class="lead">Sistemas de Monitoramento Ambiental e Tomada de Decisão</p>
+  <p style="font-size:28px;margin-top:40px">João Vitor Barros · Luiz Antônio Machado</p>
+  <div class="foot"><span>Unifesspa · Faculdade de Engenharia da Computação</span><span>1</span></div>
+</section>
+
+<!-- 2 problema -->
+<section class="slide">
+  <h2>1. O problema ambiental</h2>
+  <p class="lead">Em Marabá, de agosto a dezembro, o calor da seca e a fumaça das queimadas chegam juntos. Os índices oficiais avaliam um fator por vez.</p>
+  <div class="grid g3" style="margin-top:10px">
+    <div class="card"><b class="big">85 dias</b>em 2024 com PM2.5 acima do limite da OMS (15 µg/m³)</div>
+    <div class="card"><b class="big">84</b>desses dias também tiveram calor em nível de cautela</div>
+    <div class="card e"><b class="big">30 dias</b>o IQAr dizia "boa" ou "moderada", mas a carga combinada calor + fumaça era alta</div>
+  </div>
+  <div class="card" style="margin-top:8px"><h3>Decisão que queremos apoiar</h3><p>"Esta pessoa pode fazer esta atividade ao ar livre agora?" Por exemplo: a aula de educação física pode acontecer na quadra às 14h?</p></div>
+  <div class="foot"><span>Fonte: análise de 8.784 horas de 2024 (CAMS + ERA5 via Open-Meteo), projeto ARDOR</span><span>2</span></div>
+</section>
+
+<!-- 3 solução -->
+<section class="slide">
+  <h2>2. A solução</h2>
+  <p class="lead">Um nó sensor mede o ambiente, um sistema fuzzy combina calor e fumaça, um modelo prevê a tendência e um semáforo físico avisa a decisão.</p>
+  <div class="grid g4">
+    <div class="card"><h3>Mede</h3><p>Temperatura e umidade pelo sensor no Arduino/ESP32; PM2.5 pela API Open-Meteo (ou cópia offline).</p></div>
+    <div class="card"><h3>Valida</h3><p>Checksum, faixa física e variação máxima rejeitam leituras corrompidas ou forjadas.</p></div>
+    <div class="card"><h3>Decide</h3><p>Fuzzy Mamdani em 3 estágios (77 regras) gera o risco de 0 a 100 e a conduta; ML prevê +1 h e +3 h.</p></div>
+    <div class="card"><h3>Atua</h3><p>LED verde, amarelo ou vermelho, buzzer e relé, com histerese e debounce.</p></div>
+  </div>
+  <div class="lvl">
+    <div style="background:var(--n0)">0 · Liberado<small>pode normalmente</small></div>
+    <div style="background:var(--n1)">1 · Atenção<small>com pausas</small></div>
+    <div style="background:var(--n2)">2 · Reduzir<small>mais curto e leve</small></div>
+    <div style="background:var(--n3)">3 · Evitar<small>local fechado</small></div>
+    <div style="background:var(--n4)">4 · Suspender<small>não fazer ao ar livre</small></div>
+  </div>
+  <div class="foot"><span>Níveis: risco &lt; 25, 25–45, 45–65, 65–82, ≥ 82</span><span>3</span></div>
+</section>
+
+<!-- 4 arquitetura -->
+<section class="slide">
+  <h2>Arquitetura do sistema</h2>
+  <svg viewBox="0 0 1440 640" width="1440" height="640" aria-label="Diagrama da arquitetura">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#17313b"/></marker></defs>
+    <g font-size="20" fill="#17313b">
+      <!-- hardware -->
+      <rect x="10" y="40" width="300" height="250" rx="8" fill="#fff" stroke="#258b89" stroke-width="3"/>
+      <text x="30" y="78" font-size="24" font-weight="700" fill="#258b89">Nó sensor (Microeletrônica)</text>
+      <text x="30" y="118">Sensor DHT22 / DHT11 / BME280</text>
+      <text x="30" y="150">Arduino Uno ou ESP32</text>
+      <text x="30" y="182">firmware ardor_node.ino</text>
+      <text x="30" y="222" font-size="18" fill="#5c7078">envia a cada 2 s:</text>
+      <text x="30" y="250" font-size="17" font-family="Consolas,monospace">DATA:T=31.4,U=68.2,CHK=2C</text>
+      <!-- api -->
+      <rect x="10" y="380" width="300" height="160" rx="8" fill="#fff" stroke="#5c7078" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="30" y="420" font-size="24" font-weight="700" fill="#5c7078">PM2.5 (fumaça)</text>
+      <text x="30" y="458">API Open-Meteo (CAMS)</text>
+      <text x="30" y="490">ou cópia offline 02/12</text>
+      <text x="30" y="520" font-size="17" fill="#5c7078">o lab não tem sensor de PM2.5</text>
+      <!-- bridge -->
+      <rect x="390" y="10" width="640" height="610" rx="10" fill="#e3eef0" stroke="#17313b" stroke-width="3"/>
+      <text x="410" y="48" font-size="26" font-weight="800">bridge.py (notebook)</text>
+      <rect x="410" y="70" width="600" height="110" rx="6" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+      <text x="428" y="104" font-size="22" font-weight="700" fill="#b3261e">1. Segurança de Sistemas</text>
+      <text x="428" y="136" font-size="18">sintaxe · checksum · faixa física · variação máxima (anti-spoofing)</text>
+      <text x="428" y="164" font-size="18">PIN no override · log de auditoria · servidor só em 127.0.0.1</text>
+      <rect x="410" y="198" width="600" height="96" rx="6" fill="#fff" stroke="#c86135" stroke-width="3"/>
+      <text x="428" y="232" font-size="22" font-weight="700" fill="#c86135">2. Inteligência Artificial</text>
+      <text x="428" y="264" font-size="18">fuzzy Mamdani: calor → carga ambiental → risco pessoal (77 regras)</text>
+      <rect x="410" y="312" width="600" height="96" rx="6" fill="#fff" stroke="#6b2c7a" stroke-width="3"/>
+      <text x="428" y="346" font-size="22" font-weight="700" fill="#6b2c7a">3. Aprendizagem de Máquina</text>
+      <text x="428" y="378" font-size="18">ridge: temperatura e carga em +1 h / +3 h · detector de anomalias</text>
+      <rect x="410" y="426" width="600" height="96" rx="6" fill="#fff" stroke="#2e7d4f" stroke-width="3"/>
+      <text x="428" y="460" font-size="22" font-weight="700" fill="#2e7d4f">4. Automação Industrial</text>
+      <text x="428" y="492" font-size="18">máquina de estados · histerese 3 pts · debounce 2 ciclos · override</text>
+      <text x="428" y="580" font-size="18" fill="#5c7078">exporta CSV/JSON · API local /api/live</text>
+      <!-- outputs -->
+      <rect x="1110" y="40" width="320" height="250" rx="8" fill="#fff" stroke="#2e7d4f" stroke-width="3"/>
+      <text x="1130" y="78" font-size="24" font-weight="700" fill="#2e7d4f">Atuadores</text>
+      <circle cx="1150" cy="122" r="14" fill="#2e7d4f"/><text x="1176" y="129">verde: nível 0</text>
+      <circle cx="1150" cy="162" r="14" fill="#b8860b"/><text x="1176" y="169">amarelo: níveis 1–2</text>
+      <circle cx="1150" cy="202" r="14" fill="#b3261e"/><text x="1176" y="209">vermelho: níveis 3–4</text>
+      <text x="1130" y="252">buzzer + relé nos níveis 3–4</text>
+      <rect x="1110" y="380" width="320" height="200" rx="8" fill="#fff" stroke="#17313b" stroke-width="3"/>
+      <text x="1130" y="418" font-size="24" font-weight="700">Painel web</text>
+      <text x="1130" y="456">127.0.0.1:8000</text>
+      <text x="1130" y="488">conduta, regras ativas,</text>
+      <text x="1130" y="518">previsão, alertas e auditoria</text>
+      <!-- arrows -->
+      <path d="M310 150 H385" stroke="#17313b" stroke-width="3" marker-end="url(#a)"/>
+      <text x="318" y="138" font-size="16">USB serial</text>
+      <path d="M310 460 H385" stroke="#17313b" stroke-width="3" marker-end="url(#a)"/>
+      <text x="320" y="448" font-size="16">HTTPS</text>
+      <path d="M1030 150 H1105" stroke="#17313b" stroke-width="3" marker-end="url(#a)"/>
+      <text x="1036" y="138" font-size="16">CMD:NIVEL</text>
+      <path d="M1030 480 H1105" stroke="#17313b" stroke-width="3" marker-end="url(#a)"/>
+      <text x="1040" y="468" font-size="16">HTTP</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Protocolo serial 115200 baud · CHK = XOR de 8 bits dos bytes antes de ",CHK="</span><span>4</span></div>
+</section>
+
+<!-- 5 disciplinas -->
+<section class="slide">
+  <h2>4. Integração das 5 disciplinas</h2>
+  <table>
+    <tr><th>Disciplina</th><th>O que faz no sistema</th><th>Evidência na demonstração</th></tr>
+    <tr><td>Microeletrônica</td><td>Sensor de T/UR, placa, LEDs, buzzer e relé; firmware com protocolo serial</td><td>Placa montada pelo WIRING.md; aquecer o sensor e ver o LED mudar</td></tr>
+    <tr><td>Automação Industrial</td><td>Máquina de estados que comanda os atuadores, histerese e debounce</td><td>Semáforo troca sozinho; não oscila perto do limiar</td></tr>
+    <tr><td>Segurança de Sistemas</td><td>Validação de integridade, anti-spoofing, PIN, auditoria</td><td>Botão "Testar ataque" é bloqueado e registrado no log</td></tr>
+    <tr><td>Inteligência Artificial</td><td>Fuzzy Mamdani de 77 regras: calor + fumaça → risco → conduta</td><td>Regras ativas e defuzzificação ao vivo no painel</td></tr>
+    <tr><td>Aprendizagem de Máquina</td><td>Previsão +1 h/+3 h e detecção de anomalias, treinadas com 2024</td><td>Tendência e métricas (MAE, R²) na tela</td></tr>
+  </table>
+  <div class="foot"><span>Rubrica: integração das disciplinas vale 25 de 100 pontos</span><span>5</span></div>
+</section>
+
+<!-- 6 segurança -->
+<section class="slide">
+  <h2>Segurança de Sistemas: defesa em camadas</h2>
+  <div class="grid g2" style="grid-template-columns:1.05fr 1fr">
+    <div class="card">
+      <h3>Toda leitura do sensor passa por 4 filtros</h3>
+      <ul>
+        <li><b>Sintaxe:</b> o pacote precisa seguir o formato <code>DATA:T=..,U=..,CHK=..</code></li>
+        <li><b>Integridade:</b> checksum XOR, comparado em tempo constante (<code>hmac.compare_digest</code>)</li>
+        <li><b>Faixa física:</b> T entre −5 e 65 °C, UR entre 0 e 100 %</li>
+        <li><b>Plausibilidade:</b> salto acima do possível em poucos segundos é tratado como spoofing</li>
+      </ul>
+      <h3 style="margin-top:14px">Controle de acesso e rastreabilidade</h3>
+      <ul>
+        <li>Override manual e ajustes exigem PIN</li>
+        <li>Toda rejeição, troca de fonte e acionamento entra no log de auditoria (exportável)</li>
+        <li>Servidor escuta só em 127.0.0.1</li>
+      </ul>
+    </div>
+    <table>
+      <tr><th>Ameaça</th><th>Mitigação</th></tr>
+      <tr><td>Leitura corrompida no cabo</td><td>checksum + sintaxe</td></tr>
+      <tr><td>Valor forjado (spoofing)</td><td>faixa física + variação máxima</td></tr>
+      <tr><td>Desligar o alarme sem permissão</td><td>PIN + log de cada tentativa</td></tr>
+      <tr><td>Queda da internet</td><td>cópia offline do PM2.5</td></tr>
+      <tr><td>Oscilação forçada do semáforo</td><td>histerese + debounce</td></tr>
+      <tr><th colspan="2">Riscos residuais (assumidos)</th></tr>
+      <tr><td colspan="2" style="white-space:normal;font-weight:400">XOR detecta erro, mas não autentica (quem conhece o protocolo recalcula); PIN fixo sem limite de tentativas; HTTP sem TLS (aceitável só em localhost).</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Demonstração: botão "Testar Ataque / Spoofing" no painel</span><span>6</span></div>
+</section>
+
+<!-- 7 automação + ML -->
+<section class="slide">
+  <h2>Automação e Aprendizagem de Máquina</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Automação: semáforo sem oscilação</h3>
+      <ul>
+        <li><b>Subida</b> de nível quando o risco cruza 25, 45, 65 ou 82</li>
+        <li><b>Descida</b> só quando cai 3 pontos abaixo do limiar (histerese)</li>
+        <li>Troca só após <b>2 leituras seguidas</b> no novo nível (debounce)</li>
+        <li>Nível 3: vermelho + relé + buzzer intermitente; nível 4: buzzer contínuo</li>
+        <li>Override manual por PIN, com registro</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>ML: tendência para as próximas horas</h3>
+      <p style="font-size:22px;color:var(--muted)">Regressão ridge em NumPy, 20 variáveis (atrasos, hora do dia, dia do ano). Treino nos primeiros 80 % de 2024, validação nos últimos 20 %.</p>
+      <table style="margin-top:10px">
+        <tr><th>Previsão</th><th>Erro médio</th><th>R²</th></tr>
+        <tr><td>Temperatura +1 h</td><td>0,43 °C</td><td>0,95</td></tr>
+        <tr><td>Temperatura +3 h</td><td>0,82 °C</td><td>0,85</td></tr>
+        <tr><td>Carga +1 h</td><td>3,6</td><td>0,72</td></tr>
+        <tr><td>Carga +3 h</td><td>5,2</td><td>0,50</td></tr>
+      </table>
+      <p style="font-size:21px;margin-top:8px">Anomalia: temperatura a mais de 2,2σ (atenção) ou 3,2σ (anomalia) do esperado para a hora.</p>
+    </div>
+  </div>
+  <div class="foot"><span>8.778 amostras horárias de Marabá, 2024</span><span>7</span></div>
+</section>
+
+<!-- 8 dados e decisão -->
+<section class="slide">
+  <h2>5. Dados e apoio à decisão</h2>
+  <p class="lead">Exemplo real do sistema rodando hoje (hardware virtual, 02/12, 14h20):</p>
+  <div class="grid g4">
+    <div class="card"><b class="big">33,2 °C</b>temperatura · 56 % de umidade (sensação 38,6 °C)</div>
+    <div class="card"><b class="big">20,1</b>PM2.5 em µg/m³: IQAr "moderada"</div>
+    <div class="card e"><b class="big">45,8</b>carga ambiental ARDOR: calor e fumaça juntos</div>
+    <div class="card e"><b class="big">68</b>risco para criança em educação física: <span class="hl">Evitar</span> → LED vermelho</div>
+  </div>
+  <div class="card"><h3>E a previsão?</h3><p>O modelo prevê a carga caindo para <b>40,8 em 1 h</b> e <b>34,6 em 3 h</b>. A decisão sugerida: <b>levar a aula para local fechado agora e reavaliar no fim da tarde</b>.</p></div>
+  <p style="font-size:22px;color:var(--muted)">Substituir pelos valores medidos com o sensor físico durante o teste.</p>
+  <div class="foot"><span>Fuzzy: vulnerabilidade 5 (criança), esforço 5,5 (educação física)</span><span>8</span></div>
+</section>
+
+<!-- 9 demo -->
+<section class="slide dark">
+  <h2>3. Demonstração ao vivo</h2>
+  <ul style="font-size:30px;gap:16px;margin-top:10px">
+    <li>Painel com o <b>sensor físico</b> conectado: leitura chegando a cada 2 s</li>
+    <li><b>Aquecer o sensor</b> com a mão: risco sobe, regras fuzzy mudam e o LED troca de cor</li>
+    <li>Mostrar a <b>previsão +1 h / +3 h</b> e o status de anomalia</li>
+    <li>Clicar em <b>"Testar Ataque / Spoofing"</b>: pacote rejeitado e registrado</li>
+    <li>Tentar o <b>override com PIN errado</b> (negado) e com o PIN certo (aceito, com log)</li>
+    <li><b>Exportar o CSV/JSON</b> como registro dos testes</li>
+  </ul>
+  <div class="foot"><span>Se o hardware falhar: modo "Hardware Virtual" no mesmo painel</span><span>9</span></div>
+</section>
+
+<!-- 10 limitações -->
+<section class="slide">
+  <h2>6. Desafios, limitações e evolução</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Limitações</h3><ul>
+      <li>PM2.5 vem da API/cópia offline: o laboratório não tem sensor de particulados</li>
+      <li>DHT11/DHT22 têm precisão limitada e respondem devagar</li>
+      <li>Regras fuzzy não calibradas com dados de saúde locais</li>
+      <li>Checksum XOR não autentica a origem; PIN fixo; HTTP local sem TLS</li>
+      <li>Previsão da carga em +3 h ainda fraca (R² 0,50)</li>
+    </ul></div>
+    <div class="card"><h3>Evolução</h3><ul>
+      <li>Sensor de PM2.5 (ex.: PMS5003) no nó</li>
+      <li>Wi-Fi com MQTT sobre TLS e HMAC com chave por dispositivo</li>
+      <li>Limite de tentativas no PIN e usuários com perfis</li>
+      <li>Retreinar o ML com os dados coletados no campus</li>
+      <li>Rede de nós em escolas de Marabá</li>
+    </ul></div>
+  </div>
+  <div class="foot"><span>Código: github.com/Joao956-dev/ardor-fuzzy</span><span>10</span></div>
+</section>
+
+</div>
+<div class="nav" id="nav"></div>
+<script>
+const S=[...document.querySelectorAll('.slide')];let i=0;
+function fit(){const k=Math.min(innerWidth/1600,innerHeight/900);S.forEach(s=>s.style.transform=`translate(-50%,-50%) scale(${k})`)}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,j)=>s.classList.toggle('on',j===i));document.getElementById('nav').textContent=(i+1)+' / '+S.length+'  ·  ← →  ·  F tela cheia';try{location.hash=i+1}catch(e){}}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))go(i+1);if(['ArrowLeft','PageUp'].includes(e.key))go(i-1);if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
+addEventListener('click',e=>go(e.clientX>innerWidth/2?i+1:i-1));
+addEventListener('resize',fit);fit();go((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body></html>
